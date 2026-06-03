@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int                       @id @default(autoincrement())
+  username        String                    @unique @db.NVarChar(100)
+  passwordHash    String                    @db.NVarChar(255)
+  role            String                    @db.NVarChar(20)
+  fullName        String                    @db.NVarChar(200)
+  mobile          String                    @db.NVarChar(50)
+  isActive        Boolean                   @default(true)
+  createdAt       DateTime                  @default(now())
+  doctorForms     RepairForm[]              @relation("DoctorForms")
+  statusChanges   RepairFormStatusHistory[] @relation("StatusChangedBy")
+
+  @@map("Users")
+}
+
+model RepairForm {
+  id                    Int                       @id @default(autoincrement())
+  doctorId              Int?
+  trackingNumber        String?                   @db.NVarChar(50)
+  internalOrderNo       String?                   @db.NVarChar(50)
+  assignedTechnicianName String?                  @db.NVarChar(200)
+  adminNote              String?                  @db.NVarChar(Max)
+  entryDate              String?                  @db.NVarChar(50)
+  customerName           String?                  @db.NVarChar(200)
+  contactPhone           String?                  @db.NVarChar(50)
+  currentStatusFa        String?                  @db.NVarChar(100)
+  handedToTechnicianDate String?                  @db.NVarChar(50)
+  technicianName         String?                  @db.NVarChar(200)
+  technicianQuotedCost   String?                  @db.NVarChar(100)
+  technicianQuotedDate   String?                  @db.NVarChar(50)
+  finalCustomerCost      String?                  @db.NVarChar(100)
+  priceAnnouncedDate     String?                  @db.NVarChar(50)
+  customerOpinion        String?                  @db.NVarChar(Max)
+  receivedFromTechDate   String?                  @db.NVarChar(50)
+  exitDate               String?                  @db.NVarChar(50)
+  deliveryMethod         String?                  @db.NVarChar(100)
+  settlementStatus       String?                  @db.NVarChar(100)
+  nextFollowUp           String?                  @db.NVarChar(200)
+  receptionDate         String?                   @db.NVarChar(50)
+  receiverName          String?                   @db.NVarChar(200)
+  referralSales         String?                   @db.NVarChar(200)
+  internalCode          String?                   @db.NVarChar(50)
+  receptionDepartment   String?                   @db.NVarChar(200)
+  casePriority          String?                   @db.NVarChar(50)
+  receiveMethod         String?                   @db.NVarChar(100)
+  status                String                    @default("PendingReview") @db.NVarChar(100)
+  dentistName           String                    @db.NVarChar(200)
+  clinicName            String?                   @db.NVarChar(200)
+  mobile                String                    @db.NVarChar(50)
+  phone                 String?                   @db.NVarChar(50)
+  address               String?                   @db.NVarChar(Max)
+  deviceType            String?                   @db.NVarChar(100)
+  brand                 String?                   @db.NVarChar(100)
+  model                 String?                   @db.NVarChar(100)
+  serialNumber          String?                   @db.NVarChar(100)
+  customerIssue         String?                   @db.NVarChar(Max)
+  estimatedCost         String?                   @db.NVarChar(100)
+  estimatedDelivery     String?                   @db.NVarChar(100)
+  payload               String                    @db.NVarChar(Max)
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime?
+  doctor                User?                     @relation("DoctorForms", fields: [doctorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  history               RepairFormStatusHistory[]
+
+  @@map("RepairForms")
+}
+
+model RepairFormStatusHistory {
+  id              Int       @id @default(autoincrement())
+  repairFormId    Int
+  fromStatus      String?   @db.NVarChar(100)
+  toStatus        String?   @db.NVarChar(100)
+  changedByUserId Int
+  note            String?   @db.NVarChar(Max)
+  createdAt       DateTime  @default(now())
+  repairForm      RepairForm @relation(fields: [repairFormId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  changedBy       User       @relation("StatusChangedBy", fields: [changedByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("RepairFormStatusHistory")
+}
